@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+require('./orbit.js');
+const c=globalThis.controller,Q=65536;
+const objectives=[{x:6*Q,y:2*Q,radius:Q,weight:2},{x:Q,y:Q,radius:Q,weight:1}];
+const terrain=Array(64).fill(0);
+for(let y=0;y<5;y++) terrain[8*y+3]=8;
+c.hello({objectives,map:{width:8,height:8,terrain},rules:{terrainSpeed:[1]}});
+const u={id:0,x:2.5*Q,y:2.5*Q,kind:'apc',heading:0,alive:true};
+const step=(unit,canMove=true)=>c.tick({tick:3,canMove,objectives,units:[unit]}).units;
+assert.equal(step(u,false)[0].throttle,0);
+assert.ok(step(u)[0].steer>0);
+assert.equal(step({...u,x:6*Q})[0].throttle,0);
+assert.equal(step({...u,alive:false}).length,0);
+assert.ok(step({...u,kind:'drone'})[0].throttle>0);
+console.log('5 checks passed');
